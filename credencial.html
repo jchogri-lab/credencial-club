@@ -1,0 +1,42 @@
+<script>
+const SHEET_ID = "10djdR8dEOk7vQVAzIZWZiz1e8ZnEiutGNiShVFBSpws";
+const SHEET_NAME = "Hoja1"; // 👈 ESTE ERA EL ERROR
+
+async function buscarSocio(){
+  document.getElementById("error").innerText = "";
+  document.getElementById("credencial").style.display = "none";
+
+  const dni = document.getElementById("dni").value.replace(/\./g,"").trim();
+  if(!dni){
+    document.getElementById("error").innerText = "Ingresá un DNI";
+    return;
+  }
+
+  const url =
+    `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SHEET_NAME)}&tq=${encodeURIComponent("select A,B,C where A = " + dni)}`;
+
+  try{
+    const res = await fetch(url);
+    const text = await res.text();
+
+    const json = JSON.parse(
+      text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1)
+    );
+
+    if(json.table.rows.length === 0){
+      document.getElementById("error").innerText = "Socio no encontrado";
+      return;
+    }
+
+    const row = json.table.rows[0].c;
+
+    document.getElementById("nombre").innerText = row[1].v;
+    document.getElementById("dniOut").innerText = row[0].v;
+    document.getElementById("socio").innerText = row[2].v;
+    document.getElementById("credencial").style.display = "block";
+
+  }catch(e){
+    document.getElementById("error").innerText = "Error al leer datos";
+  }
+}
+</script>
